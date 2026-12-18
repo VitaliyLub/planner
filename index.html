@@ -253,4 +253,4 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.blk[data-id],.
 function showPe(key){const c=classesAll(ymd(cur)).find(x=>x.key==key);if(!c)return;const o=document.createElement('div');o.id='pv';o.className='pvb';o.innerHTML='<div class="pvc"><h2 class="pvt">Пара</h2><input id="pn" value="'+esc(c.n)+'" style="width:100%;margin-bottom:8px"><div class="bar"><input id="ps" type="time" value="'+hm(c.s)+'"><input id="pe" type="time" value="'+hm(c.e)+'"></div><p class="mu">Изменения действуют только на этот день.</p><div class="bar"><button class="p" data-a="pe1" data-k="'+key+'">Сохранить</button><button data-a="pe2" data-k="'+key+'">'+(c.x?'Вернуть пару':c.ex?'Удалить':'Отменить пару')+'</button>'+(c.ch&&!c.ex?'<button data-a="pe3" data-k="'+key+'">Сбросить</button>':'')+'<button data-a="pc">Закрыть</button></div></div>';document.body.appendChild(o)}
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script><script src="native.js"></script></body></html>
