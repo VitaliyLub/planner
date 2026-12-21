@@ -68,7 +68,7 @@ const tm=s=>{const a=s.split(':');return +a[0]*60+ +a[1]},hm=m=>pad(Math.floor(m
 const dur=m=>m>=60?Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':''):m+' мин';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const def={tasks:[],focus:{},lead:30,ov:{},extra:[]};
-const AIDEF={aiu:'https://planner-ai.lubyanoi-vitaly.workers.dev/',aik:'vit2304!'},aic=()=>Object.assign({},AIDEF,aic());
+const AIDEF={aiu:'https://planner-ai.lubyanoi-vitaly.workers.dev/',aik:'vit2304!'},aic=()=>{const c=Object.assign({},AIDEF,JSON.parse(localStorage.getItem('plan.ai')||'{}'));if(!c.aiu||/yandexcloud\.net|gigachat/i.test(c.aiu))c.aiu=AIDEF.aiu;return c};
 let S;try{S=Object.assign({},def,JSON.parse(localStorage.getItem('plan.v1')||'{}'))}catch(e){S=Object.assign({},def)}
 const save=()=>{S.ts=Date.now();try{localStorage.setItem('plan.v1',JSON.stringify(S))}catch(e){}push()};
 let cur=new Date();cur.setHours(0,0,0,0);let tab='day',ft=null,em=false,eid=null,fb=null,usr=null,unsub=null,stx='',aist='',pt;const sent=new Set();
@@ -159,6 +159,7 @@ if(!c.aiu){aist='Укажи адрес ИИ-сервера на вкладке �
 const td=new Date();td.setHours(0,0,0,0);const days=[];for(let i=0;i<7;i++){const d=new Date(td);d.setDate(d.getDate()+i);days.push(ymd(d))}
 const pend=S.tasks.filter(t=>!t.done&&!t.st);if(!pend.length){aist='Нет задач для планирования.';return render()}
 aist='ИИ составляет график...';render();
+try{
 const sys='Ты помощник студента-медика по планированию времени. Расставь задачи по свободным окнам. Правила: 1) используй только указанные окна, куски не пересекаются, между кусками пауза не меньше 10 минут; 2) задачу можно разбить на куски по 25–90 минут, сумма кусков равна длительности задачи; 3) «строго ДАТА» ставь только в эту дату, «до ДАТА» не позже этой даты, «любой день» в ближайшие 7 дней; 4) сложные и длинные учебные задачи ставь в самые ранние окна дня, короткие бытовые в оставшиеся; 5) не больше 4 часов задач в день; 6) учитывай важность. Ответ только JSON без пояснений: {"plan":[{"id":число,"date":"ГГГГ-ММ-ДД","start":"ЧЧ:ММ","min":число}]}';
 const up='Сегодня '+days[0]+'.\nСвободные окна:\n'+days.map(d=>d+': '+(wins(d).map(w=>hm(w[0])+'-'+hm(w[1])).join(', ')||'нет окон')).join('\n')+'\nЗадачи:\n'+pend.map(t=>'id='+t.id+'; «'+t.title+'»; '+t.cat+'; '+t.min+' мин; важность '+['низкая','обычная','высокая'][t.pr]+'; '+(t.due?(t.dl?'до '+t.due:'строго '+t.due):'любой день')+(t.desc?'; '+t.desc.slice(0,80):'')).join('\n');
 const txt=await aiAsk([{role:'system',content:sys},{role:'user',content:up}]);
